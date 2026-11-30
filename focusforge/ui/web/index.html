@@ -87,15 +87,15 @@
         <div class="card session-bar" id="controls-idle">
           <div class="session-bar-left">
             <span class="muted">Session:</span>
-            <input type="number" id="custom-mins" value="180" min="1" max="1440" />
+            <input type="number" id="custom-mins" value="60" min="1" max="1440" />
             <span class="muted">min</span>
             <select id="app-mode-select">
               <option value="MINIMIZE">Minimize</option>
               <option value="FORCE_CLOSE">Force Close</option>
             </select>
             <select id="lock-type-select">
-              <option value="NONE">No Lock</option>
-              <option value="TIMER" selected>Timer Lock</option>
+              <option value="NONE" selected>No Lock (Can Stop Anytime)</option>
+              <option value="TIMER">Timer Lock</option>
               <option value="RANDOM_TEXT">Random Text Lock</option>
             </select>
           </div>

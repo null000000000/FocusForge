@@ -118,7 +118,7 @@ function renderFocusDesktop() {
   grid.innerHTML = cachedApps
     .map(
       (a) => `
-      <div class="fd-tile" onclick="launchApp('${(a.exe_path || a.exe_name).replace(/\\/g, "\\\\")}')">
+      <div class="fd-tile" onclick="launchApp(${a.id})">
         <span class="tag">APP</span>
         <div class="fd-tile-name">${a.display_name}</div>
       </div>`
@@ -127,7 +127,7 @@ function renderFocusDesktop() {
   taskbar.innerHTML = cachedApps
     .map(
       (a) => `
-      <button class="btn-icon" onclick="launchApp('${(a.exe_path || a.exe_name).replace(/\\/g, "\\\\")}')">${a.display_name}</button>`
+      <button class="btn-icon" onclick="launchApp(${a.id})">${a.display_name}</button>`
     )
     .join("");
 }
@@ -137,8 +137,8 @@ setInterval(() => {
   if (clk) clk.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }, 1000);
 
-window.launchApp = async (path) => {
-  const res = await window.pywebview.api.launch_allowed_app(path);
+window.launchApp = async (appId) => {
+  const res = await window.pywebview.api.launch_allowed_app(appId);
   if (!res.ok) showToast(res.error || "Could not launch app");
 };
 
@@ -258,6 +258,8 @@ async function refreshState() {
     idleCard.classList.add("hidden");
     activeCard.classList.remove("hidden");
     document.getElementById("timer-display").textContent = formatTime(st.remaining_seconds);
+    const fdTimer = document.getElementById("fd-timer");
+    if (fdTimer) fdTimer.textContent = formatTime(st.remaining_seconds);
     document.getElementById("active-lock-info").textContent = `LOCKED • ${st.lock_type}`;
     document.getElementById("unlock-secret-input").classList.toggle("hidden", st.lock_type !== "RANDOM_TEXT");
   } else {

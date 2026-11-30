@@ -217,6 +217,7 @@ class IPCCommandDispatcher:
                 }
 
             if cmd == "launch_allowed_app":
+                import shutil
                 import subprocess
                 from pathlib import Path
 
@@ -227,8 +228,12 @@ class IPCCommandDispatcher:
                     raise NotFoundError(f"AllowedApp {app_id} not found")
                 raw_path = (app.exe_path or "").strip()
                 if not raw_path:
+                    found = shutil.which(app.exe_name)
+                    if found:
+                        raw_path = found
+                if not raw_path:
                     raise ValidationError(
-                        f"AllowedApp {app.display_name!r} has no configured executable path"
+                        f"Executable path not configured for {app.display_name!r}. Re-add it via '+ Add .EXE' to set its path."
                     )
                 target = Path(raw_path).resolve()
                 if not target.is_file():
