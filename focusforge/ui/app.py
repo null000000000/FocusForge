@@ -208,11 +208,18 @@ class FocusForgeBridge:
         except FocusForgeError as exc:
             return {"ok": False, "error": str(exc)}
 
-    def launch_allowed_app(self, exe_path: str) -> dict:
+    def launch_allowed_app(self, app_id: int) -> dict:
+        """Resolve app_id strictly from AllowedAppRepository and launch with shell=False."""
         import subprocess
 
         try:
-            subprocess.Popen([exe_path], shell=False)
+            app = self.daemon.apps.get_by_id(int(app_id))
+            if app is None:
+                return {"ok": False, "error": "Unauthorized application"}
+            target = Path(app.exe_path) if app.exe_path else None
+            if target is None or not target.is_file():
+                return {"ok": False, "error": "Executable path not found or invalid"}
+            subprocess.Popen([str(target)], shell=False)
             return {"ok": True}
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
@@ -273,11 +280,8 @@ def launch_ui(smoke_check: bool = False) -> None:
         width=980,
         height=660,
         min_size=(840, 560),
-        background_color="#000000",
+        background_color="#080A10",
     )
     bridge.attach_window(window)
-    try:
-        webview.start(debug=False)
-    finally:
-        if owns_daemon:
-            daemon.stop()
+    # Closing the UI must NOT stop the background daemon or active focus session
+    webview.start(debug=False)
