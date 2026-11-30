@@ -1,13 +1,14 @@
 :root {
-  --bg: #080A10;
-  --surface: #0E111A;
-  --surface-2: #141824;
-  --border: #1F2437;
-  --text: #F8FAFC;
-  --muted: #94A3B8;
-  --violet: #8B5CF6;
-  --blue: #3B82F6;
-  --white: #8B5CF6;
+  --bg: #000000;
+  --surface: #111111;
+  --surface-2: #242424;
+  --border: #242424;
+  --text: #FFFFFF;
+  --muted: #808080;
+  --light: #D1D1D1;
+  --violet: #FFFFFF;
+  --blue: #D1D1D1;
+  --white: #FFFFFF;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

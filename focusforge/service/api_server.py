@@ -129,12 +129,22 @@ class LocalApiServer:
                     else:
                         self._send_not_found()
 
+                def _drain_body(self) -> None:
+                    try:
+                        n = int(self.headers.get("Content-Length", "0") or "0")
+                        if 0 < n <= 65536:
+                            self.rfile.read(n)
+                    except Exception:
+                        pass
+
                 def do_POST(self) -> None:  # noqa: N802
                     path = urlsplit(self.path).path
                     if path in ("/policy", "/status"):
+                        self._drain_body()
                         self._send_method_not_allowed("GET")
                         return
                     if path != "/heartbeat":
+                        self._drain_body()
                         self._send_not_found()
                         return
 

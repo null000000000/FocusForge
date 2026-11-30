@@ -9,6 +9,7 @@ description = "Lightweight, local-first Windows distraction-blocking application
 requires-python = ">=3.11"
 dependencies = [
     "psutil>=7.0",
+    "pywebview>=5.0",
     "pywin32>=306; sys_platform == 'win32'",
 ]
 

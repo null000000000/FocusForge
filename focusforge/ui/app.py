@@ -62,7 +62,7 @@ class FocusForgeBridge:
     def get_monitor_stats(self) -> dict:
         """Return Focus & Distraction Monitor metrics via IPC (or safe empty fallback)."""
         try:
-            res = self.ipc.request("get_monitor_stats", {})
+            res = self._call("get_monitor_stats")
             if isinstance(res, dict) and "blocked_apps" in res:
                 return res
         except IPCError:
@@ -78,8 +78,8 @@ class FocusForgeBridge:
 
     def get_rules_and_apps(self) -> dict:
         try:
-            pol = self.ipc.request("get_policy", {})
-            apps_res = self.ipc.request("list_allowed_apps", {})
+            pol = self._call("get_policy")
+            apps_res = self._call("list_allowed_apps")
             return {
                 "web_whitelist_only": bool(pol.get("web_whitelist_only", True)),
                 "app_enforcement_mode": pol.get("app_enforcement_mode", "MINIMIZE"),
