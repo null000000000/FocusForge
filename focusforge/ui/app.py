@@ -145,7 +145,7 @@ class FocusForgeBridge:
         if self._window is None:
             return {"ok": False, "error": "Window not ready"}
         result = self._window.create_file_dialog(
-            webview.OPEN_DIALOG,
+            webview.FileDialog.OPEN,
             allow_multiple=False,
             file_types=("Executables (*.exe)", "All files (*.*)"),
         )
@@ -155,14 +155,12 @@ class FocusForgeBridge:
         exe_name = os.path.basename(path)
         display_name = os.path.splitext(exe_name)[0]
         try:
-            self.ipc.request(
+            self._call(
                 "add_app",
-                {
-                    "display_name": display_name,
-                    "exe_name": exe_name,
-                    "exe_path": path,
-                    "allow_children": True,
-                },
+                display_name=display_name,
+                exe_name=exe_name,
+                exe_path=path,
+                allow_children=True,
             )
             return {"ok": True}
         except IPCError as exc:
