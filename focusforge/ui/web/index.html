@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusForge — Block Distractions. Build Focus.</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-shield">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">FocusForge</div>
+          <div class="brand-tag">LOCAL ENFORCEMENT</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="overview">
+          <span class="nav-dot"></span> Overview
+        </button>
+        <button class="nav-btn" data-view="web">
+          <span class="nav-dot"></span> Web Control
+        </button>
+        <button class="nav-btn" data-view="apps">
+          <span class="nav-dot"></span> App Control
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <span class="nav-dot"></span> Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="daemon-pill">
+          <span class="pulse-dot"></span>
+          <span id="daemon-pill-text">Daemon Active</span>
+        </div>
+        <div class="meta-line" id="ext-pill-text">Extension: Checking...</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- OVERVIEW (FOCUS & DISTRACTION MONITOR) -->
+      <section class="view active" id="view-overview">
+        <header class="view-header">
+          <div>
+            <h1>Focus &amp; Distraction Monitor</h1>
+            <p class="subtitle">Track what you used, what was stopped, and total time saved</p>
+          </div>
+          <div class="badge" id="session-badge">READY</div>
+        </header>
+
+        <!-- KPI Row -->
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">TIME SAVED</div>
+            <div class="kpi-value" id="kpi-time-saved">0m</div>
+            <div class="kpi-formula" id="kpi-formula">(Apps × 12m) + (Web × 5m)</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">FOCUS RATE</div>
+            <div class="kpi-value" id="kpi-focus-rate">100%</div>
+            <div class="kpi-formula">Core Tasks vs Distractions</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">APPS STOPPED</div>
+            <div class="kpi-value" id="kpi-blocked-apps">0</div>
+            <div class="kpi-formula">Non-whitelisted launches</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">SITES BLOCKED</div>
+            <div class="kpi-value" id="kpi-blocked-web">0</div>
+            <div class="kpi-formula">Blocked URLs &amp; searches</div>
+          </div>
+        </div>
+
+        <!-- Compact Session Control Bar -->
+        <div class="card session-bar" id="controls-idle">
+          <div class="session-bar-left">
+            <span class="muted">Session:</span>
+            <input type="number" id="custom-mins" value="180" min="1" max="1440" />
+            <span class="muted">min</span>
+            <select id="app-mode-select">
+              <option value="MINIMIZE">Minimize</option>
+              <option value="FORCE_CLOSE">Force Close</option>
+            </select>
+            <select id="lock-type-select">
+              <option value="NONE">No Lock</option>
+              <option value="TIMER" selected>Timer Lock</option>
+              <option value="RANDOM_TEXT">Random Text Lock</option>
+            </select>
+          </div>
+          <button class="btn-primary btn-sm" id="btn-start">Start Focus Mode</button>
+        </div>
+
+        <div class="card session-bar hidden" id="controls-active">
+          <div class="session-bar-left">
+            <span class="timer-inline" id="timer-display">00:00:00</span>
+            <span class="muted" id="active-lock-info">LOCKED • TIMER</span>
+            <input type="text" id="unlock-secret-input" class="hidden" placeholder="Enter unlock code..." />
+          </div>
+          <button class="btn-danger btn-sm" id="btn-stop">Stop / Unlock</button>
+        </div>
+
+        <!-- Activity & Distraction Feed -->
+        <div class="card list-card" style="margin-top: 16px;">
+          <div class="list-header">
+            <h3>Activity &amp; Blocked Log</h3>
+            <span class="muted" id="monitor-count">0 events</span>
+          </div>
+          <div class="item-list" id="monitor-list"></div>
+        </div>
+      </section>
+
+      <!-- WEB CONTROL -->
+      <section class="view" id="view-web">
+        <header class="view-header">
+          <div>
+            <h1>Web Control</h1>
+            <p class="subtitle">Whitelist-only internet enforcement for Brave & Chrome</p>
+          </div>
+          <label class="switch-wrap">
+            <input type="checkbox" id="web-whitelist-toggle" checked />
+            <span class="switch-slider"></span>
+            <span class="switch-label">Whitelist-Only (*.*)</span>
+          </label>
+        </header>
+
+        <div class="card toolbar-card">
+          <input type="text" id="web-pattern-input" placeholder="e.g. github.com or docs.github.com/en" />
+          <select id="web-rule-type">
+            <option value="ALLOW">ALLOW</option>
+            <option value="BLOCK">BLOCK</option>
+          </select>
+          <button class="btn-primary btn-sm" id="btn-add-web">Add Rule</button>
+        </div>
+
+        <div class="card list-card">
+          <div class="list-header">
+            <input type="text" id="web-search" class="search-input" placeholder="Filter rules..." />
+            <span class="muted" id="web-count">0 rules</span>
+          </div>
+          <div class="item-list" id="web-list"></div>
+        </div>
+      </section>
+
+      <!-- APP CONTROL -->
+      <section class="view" id="view-apps">
+        <header class="view-header">
+          <div>
+            <h1>App Control</h1>
+            <p class="subtitle">Allowlisted applications & child-process inheritance</p>
+          </div>
+          <button class="btn-primary btn-sm" id="btn-browse-app">+ Add .EXE</button>
+        </header>
+
+        <div class="card list-card">
+          <div class="list-header">
+            <input type="text" id="app-search" class="search-input" placeholder="Filter apps..." />
+            <span class="muted" id="app-count">0 apps</span>
+          </div>
+          <div class="item-list" id="app-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <header class="view-header">
+          <div>
+            <h1>Settings</h1>
+            <p class="subtitle">Local daemon, database, and browser extension setup</p>
+          </div>
+        </header>
+
+        <div class="card settings-card">
+          <div class="setting-row">
+            <span class="muted">Local API Endpoint</span>
+            <code id="set-api">http://127.0.0.1:48921</code>
+          </div>
+          <div class="setting-row">
+            <span class="muted">SQLite Database</span>
+            <code id="set-db">-</code>
+          </div>
+          <div class="setting-row">
+            <span class="muted">Hosts Fallback Status</span>
+            <span class="badge" id="set-hosts">INACTIVE</span>
+          </div>
+          <div class="setting-row">
+            <span class="muted">Extension Folder</span>
+            <code id="set-ext">-</code>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h3>Brave / Chrome Extension Setup</h3>
+          <ol class="guide-list">
+            <li>Open <code>brave://extensions</code> or <code>chrome://extensions</code></li>
+            <li>Enable <strong>Developer mode</strong> (top right)</li>
+            <li>Click <strong>Load unpacked</strong> and select the <code>FocusForge/extension</code> folder</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal / Toast -->
+  <div class="toast hidden" id="toast"></div>
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal">
+      <h3 id="modal-title">Random Text Lock</h3>
+      <p class="muted" id="modal-desc">Save this unlock code (shown once):</p>
+      <div class="code-box" id="modal-code"></div>
+      <button class="btn-primary" id="modal-close">I Saved It</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

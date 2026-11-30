@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "FocusForge",
+  "version": "0.1.0",
+  "description": "Local-first distraction blocker companion for FocusForge.",
+  "permissions": [
+    "tabs",
+    "webNavigation",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "http://127.0.0.1:48921/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}

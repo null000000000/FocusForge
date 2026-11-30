@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusForge — Site Blocked</title>
+  <link rel="stylesheet" href="blocked.css">
+</head>
+<body>
+  <main class="container">
+    <section class="card" aria-labelledby="page-title">
+      <div class="brand-row">
+        <span id="ff-brand" class="brand-badge">FocusForge</span>
+        <span id="session-status" class="status-pill">Session Active</span>
+      </div>
+
+      <h1 id="page-title" class="title">Stay Locked In</h1>
+      <p class="subtitle">
+        This page is blocked by your active FocusForge web policy.
+      </p>
+
+      <div class="detail-box">
+        <div class="detail-label">Blocked URL</div>
+        <div id="blocked-url" class="detail-value url-value">—</div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="detail-box">
+          <div class="detail-label">Policy Decision</div>
+          <div id="block-reason" class="detail-value">—</div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">Session Remaining</div>
+          <div id="countdown-timer" class="detail-value countdown">--:--:--</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="go-back-btn" class="btn-primary" type="button">Go Back</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="blocked.js"></script>
+</body>
+</html>
