@@ -28,9 +28,12 @@ class FocusForgeBridge:
     def attach_window(self, window: webview.Window) -> None:
         self._window = window
 
+    def _call(self, cmd: str, **kwargs: object) -> dict:
+        return self.ipc.request({"cmd": cmd, **kwargs})
+
     def get_state(self) -> dict:
         try:
-            st = self.ipc.request("get_status", {})
+            st = self._call("get_status")
         except IPCError as exc:
             return {
                 "active": False,
@@ -196,7 +199,7 @@ def _ensure_independent_daemon(pipe_name: str | None = None) -> None:
     """Connect to existing FocusForgeDaemon via IPC, or spawn start_service.pyw detached."""
     client = IPCClient(pipe_name=pipe_name) if pipe_name else IPCClient()
     try:
-        client.request("get_status", {})
+        client.request({"cmd": "get_status"})
         return
     except IPCError:
         pass
@@ -214,7 +217,7 @@ def _ensure_independent_daemon(pipe_name: str | None = None) -> None:
     for _ in range(20):
         time.sleep(0.25)
         try:
-            client.request("get_status", {})
+            client.request({"cmd": "get_status"})
             return
         except IPCError:
             continue
