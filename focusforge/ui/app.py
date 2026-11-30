@@ -78,13 +78,13 @@ class FocusForgeBridge:
 
     def get_rules_and_apps(self) -> dict:
         try:
-            pol = self._call("get_policy")
-            apps_res = self._call("list_allowed_apps")
+            prof = self._call("get_profile")
+            p = prof.get("profile", {})
             return {
-                "web_whitelist_only": bool(pol.get("web_whitelist_only", True)),
-                "app_enforcement_mode": pol.get("app_enforcement_mode", "MINIMIZE"),
-                "web_rules": pol.get("web_rules", []),
-                "allowed_apps": apps_res.get("apps", []),
+                "web_whitelist_only": bool(p.get("web_whitelist_only", True)),
+                "app_enforcement_mode": p.get("app_enforcement_mode", "MINIMIZE"),
+                "web_rules": prof.get("web_rules", []),
+                "allowed_apps": prof.get("allowed_apps", []),
             }
         except IPCError as exc:
             return {
@@ -155,14 +155,14 @@ class FocusForgeBridge:
         exe_name = os.path.basename(path)
         display_name = os.path.splitext(exe_name)[0]
         try:
-            self._call(
-                "add_app",
+            res = self._call(
+                "add_allowed_app",
                 display_name=display_name,
                 exe_name=exe_name,
                 exe_path=path,
                 allow_children=True,
             )
-            return {"ok": True}
+            return {"ok": bool(res.get("ok", True)), "error": res.get("error")}
         except IPCError as exc:
             return {"ok": False, "error": str(exc)}
 
