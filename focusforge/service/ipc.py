@@ -216,6 +216,102 @@ class IPCCommandDispatcher:
                     "session_status": updated.status,
                 }
 
+            if cmd == "launch_allowed_app":
+                import subprocess
+                from pathlib import Path
+
+                app_id = _require_int(request["app_id"], "app_id")
+                with self._db_lock:
+                    app = self._apps.get_by_id(app_id)
+                if app is None:
+                    raise NotFoundError(f"AllowedApp {app_id} not found")
+                raw_path = (app.exe_path or "").strip()
+                if not raw_path:
+                    raise ValidationError(
+                        f"AllowedApp {app.display_name!r} has no configured executable path"
+                    )
+                target = Path(raw_path).resolve()
+                if not target.is_file():
+                    raise ValidationError(f"Executable path does not exist: {target}")
+                subprocess.Popen([str(target)], shell=False)
+                return {"ok": True, "data": {"launched_app_id": app.id, "exe_path": str(target)}}
+
+            if cmd == "get_monitor_stats":
+                from focusforge.core.models import parse_utc, utc_now
+
+                with self._db_lock, self._db.connect() as conn:
+                    conn.execute(
+                        """
+                        CREATE TABLE IF NOT EXISTS monitor_events (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            event_type TEXT NOT NULL,
+                            target TEXT NOT NULL,
+                            detail TEXT NOT NULL DEFAULT '',
+                            created_at TEXT NOT NULL
+                        )
+                        """
+                    )
+                    rows = conn.execute(
+                        "SELECT event_type, target, detail, created_at FROM monitor_events ORDER BY id DESC LIMIT 20"
+                    ).fetchall()
+                    counts = conn.execute(
+                        "SELECT event_type, COUNT(*) as cnt FROM monitor_events GROUP BY event_type"
+                    ).fetchall()
+                    sess_rows = conn.execute(
+                        "SELECT start_time, end_time, status FROM focus_sessions"
+                    ).fetchall()
+
+                count_map = {r["event_type"]: int(r["cnt"]) for r in counts}
+                blocked_apps = count_map.get("BLOCKED_APP", 0)
+                blocked_web = count_map.get("BLOCKED_WEB", 0)
+                allowed_events = count_map.get("ALLOWED_USE", 0)
+
+                actual_focus_seconds = 0
+                completed_sessions = 0
+                interrupted_sessions = 0
+                now = utc_now()
+                for s in sess_rows:
+                    st_str = s["status"]
+                    if st_str == "COMPLETED":
+                        completed_sessions += 1
+                    elif st_str == "UNLOCKED":
+                        interrupted_sessions += 1
+                    try:
+                        start_dt = parse_utc(s["start_time"])
+                        end_dt = parse_utc(s["end_time"])
+                        eff_end = min(end_dt, now) if st_str == "ACTIVE" else end_dt
+                        if eff_end > start_dt:
+                            actual_focus_seconds += int((eff_end - start_dt).total_seconds())
+                    except Exception:
+                        continue
+
+                estimated_time_saved_min = (blocked_apps * 12) + (blocked_web * 5)
+                total_events = blocked_apps + blocked_web + allowed_events
+                focus_rate = 100.0 if total_events == 0 else round((allowed_events / total_events) * 100, 1)
+
+                return {
+                    "ok": True,
+                    "data": {
+                        "actual_focus_minutes": actual_focus_seconds // 60,
+                        "completed_sessions": completed_sessions,
+                        "interrupted_sessions": interrupted_sessions,
+                        "blocked_apps": blocked_apps,
+                        "blocked_web": blocked_web,
+                        "time_saved_minutes": estimated_time_saved_min,
+                        "focus_rate_pct": focus_rate,
+                        "formula": "Estimated Time Saved = (Blocked Apps × 12m) + (Blocked Web × 5m)",
+                        "recent_events": [
+                            {
+                                "event_type": r["event_type"],
+                                "target": r["target"],
+                                "detail": r["detail"],
+                                "created_at": r["created_at"],
+                            }
+                            for r in rows
+                        ],
+                    },
+                }
+
             raise ValidationError(f"Unknown IPC command: {cmd!r}")
 
         except ActiveSessionExistsError as exc:

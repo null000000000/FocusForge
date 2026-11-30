@@ -80,6 +80,12 @@ class LocalApiServer:
                 def log_message(self, format: str, *args: object) -> None:  # noqa: A002
                     logger.debug("HTTP %s", format % args)
 
+                def _allowed_origin(self) -> str | None:
+                    origin = (self.headers.get("Origin") or "").strip()
+                    if origin.startswith("chrome-extension://") or origin.startswith("http://127.0.0.1"):
+                        return origin
+                    return None
+
                 def _send_json(
                     self,
                     code: int,
@@ -92,7 +98,10 @@ class LocalApiServer:
                     self.send_header("Content-Length", str(len(body)))
                     self.send_header("Cache-Control", "no-store")
                     self.send_header("X-Content-Type-Options", "nosniff")
-                    self.send_header("Access-Control-Allow-Origin", "*")
+                    allowed_origin = self._allowed_origin()
+                    if allowed_origin:
+                        self.send_header("Access-Control-Allow-Origin", allowed_origin)
+                        self.send_header("Vary", "Origin")
                     if extra_headers:
                         for k, v in extra_headers.items():
                             self.send_header(k, v)
@@ -113,7 +122,10 @@ class LocalApiServer:
                     self.send_response(204)
                     self.send_header("Content-Length", "0")
                     self.send_header("Cache-Control", "no-store")
-                    self.send_header("Access-Control-Allow-Origin", "*")
+                    allowed_origin = self._allowed_origin()
+                    if allowed_origin:
+                        self.send_header("Access-Control-Allow-Origin", allowed_origin)
+                        self.send_header("Vary", "Origin")
                     self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
                     self.send_header("Access-Control-Allow-Headers", "Content-Type")
                     self.end_headers()

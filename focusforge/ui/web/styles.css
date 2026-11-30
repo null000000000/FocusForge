@@ -133,7 +133,7 @@ body {
   flex: 1;
   padding: 28px 34px;
   overflow-y: auto;
-  background: radial-gradient(circle at top right, #141418 0%, #000000 55%);
+  background: radial-gradient(circle at top right, #111111 0%, #000000 55%);
 }
 
 .view {
@@ -183,7 +183,7 @@ body {
   transition: border-color 0.2s ease;
 }
 
-.card:hover { border-color: #36363e; }
+.card:hover { border-color: #808080; }
 
 /* Monitor KPI Grid & Session Bar */
 .kpi-grid {
@@ -378,7 +378,7 @@ input:focus, select:focus { border-color: var(--white); }
 }
 
 .btn-primary { background: var(--white); color: var(--bg); }
-.btn-danger { background: transparent; color: var(--white); border-color: #52525b; }
+.btn-danger { background: transparent; color: var(--white); border-color: #808080; }
 .btn-primary:hover, .btn-danger:hover { transform: translateY(-1px); opacity: 0.92; }
 .btn-primary:active, .btn-danger:active { transform: scale(0.98); }
 .btn-sm { width: auto; padding: 9px 16px; font-size: 13px; }
@@ -431,7 +431,7 @@ input:focus, select:focus { border-color: var(--white); }
   background: var(--white);
   color: var(--bg);
 }
-.tag.block { background: #27272a; color: var(--white); }
+.tag.block { background: #242424; color: var(--white); }
 
 .btn-icon {
   background: transparent;
@@ -546,7 +546,7 @@ code {
 .focus-desktop {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at center, #141418 0%, #000000 70%);
+  background: radial-gradient(circle at center, #111111 0%, #000000 70%);
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -636,7 +636,7 @@ code {
 
 .fd-launcher-btn {
   background: var(--violet);
-  color: #fff;
+  color: #FFFFFF;
   border: none;
   border-radius: 8px;
   padding: 6px 12px;

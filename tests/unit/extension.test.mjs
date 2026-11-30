@@ -107,11 +107,11 @@ test("blocked.html & extension assets: strict MV3 CSP and zero R5 scope violatio
   assert.ok(fs.existsSync(path.join(EXT_DIR, "blocked.css")));
   assert.ok(fs.existsSync(path.join(EXT_DIR, "blocked.js")));
 
-  // FocusForge dark-purple/blue theme colors
-  assert.match(css, /#07090e/i);
-  assert.match(css, /#121324/i);
-  assert.match(css, /#7c3aed/i);
-  assert.match(css, /#3b82f6/i);
+  // FocusForge strict monochrome theme colors
+  assert.match(css, /#000000/i);
+  assert.match(css, /#111111/i);
+  assert.match(css, /#242424/i);
+  assert.match(css, /#ffffff/i);
 
   // Ensure blocked.js uses textContent (no innerHTML XSS sink)
   assert.equal(/\.innerHTML\b/.test(jsFiles[2]), false);

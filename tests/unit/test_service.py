@@ -10,7 +10,7 @@ from focusforge.core.models import AllowedApp
 from focusforge.service.app_enforcer import AppEnforcer
 from focusforge.service.daemon import FocusForgeDaemon
 from focusforge.service.hosts_enforcer import HostsEnforcer, MARKER_END, MARKER_START
-from focusforge.service.local_api import LocalApiServer
+from focusforge.service.api_server import LocalApiServer
 
 
 def test_app_enforcer_allows_children_and_protects_system(tmp_path: Path) -> None:
@@ -79,9 +79,9 @@ def test_hosts_enforcer_isolated_backup_apply_verify_restore(tmp_path: Path) -> 
 def test_local_api_server_serves_policy_and_heartbeat() -> None:
     heartbeats: list[dict] = []
     srv = LocalApiServer(
-        get_policy_fn=lambda: {"session_active": True, "web_whitelist_only": True, "rules": []},
-        get_status_fn=lambda: {"daemon_running": True},
-        on_heartbeat_fn=lambda d: heartbeats.append(d),
+        policy_provider=lambda: {"session_active": True, "web_whitelist_only": True, "rules": []},
+        status_provider=lambda: {"daemon_running": True},
+        on_heartbeat=lambda d: heartbeats.append(d),
         port=0,
     )
     srv.start()
