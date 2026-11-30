@@ -151,7 +151,7 @@ class FocusForgeBridge:
                 profile_id=profile.id,
                 duration_seconds=int(minutes) * 60,
                 lock_type=lock_type,
-                lock_secret_hash=prep.lock_secret_hash,
+                lock_secret=prep.plaintext_challenge,
             )
             return {"ok": True, "challenge": prep.plaintext_challenge}
         except (ValueError, FocusForgeError) as exc:
