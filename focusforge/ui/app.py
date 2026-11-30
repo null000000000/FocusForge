@@ -221,6 +221,13 @@ class FocusForgeBridge:
         if self._window is None:
             return {"ok": False, "error": "Window not ready"}
         try:
+            from focusforge.service.desktop_restorer import DesktopRestorationManager
+
+            restorer = DesktopRestorationManager()
+            if enable:
+                restorer.activate_focus_shell()
+            else:
+                restorer.restore()
             self._window.toggle_fullscreen()
             return {"ok": True}
         except Exception as exc:

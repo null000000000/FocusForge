@@ -215,18 +215,36 @@
     </main>
   </div>
 
-  <!-- Focus Desktop Workspace Overlay -->
+  <!-- Focus Desktop Workspace Overlay (FOCUSFORGE DESKTOP) -->
   <div class="focus-desktop hidden" id="focus-desktop">
     <div class="fd-header">
-      <div class="fd-brand">FOCUSFORGE WORKSPACE</div>
-      <div class="fd-timer" id="fd-timer">00:00:00</div>
-      <button class="btn-danger btn-sm" id="btn-exit-fd">Exit Fullscreen</button>
+      <div class="fd-brand">FOCUSFORGE DESKTOP</div>
+      <div class="fd-status-widget">
+        <span class="badge active" id="fd-enforcement-badge">ENFORCING</span>
+        <span class="fd-timer" id="fd-timer">00:00:00</span>
+        <div class="fd-progress-track"><div class="fd-progress-fill" id="fd-progress-fill"></div></div>
+      </div>
+      <button class="btn-danger btn-sm" id="btn-exit-fd">Exit Focus Desktop</button>
     </div>
+
     <div class="fd-center">
-      <h2>Allowed Applications</h2>
-      <p class="muted">Only your whitelisted tools are accessible here</p>
+      <h2>Authorized Workspace</h2>
+      <p class="muted">Only applications in your FocusForge allowlist are accessible</p>
       <div class="fd-grid" id="fd-grid"></div>
     </div>
+
+    <!-- Dedicated Custom Taskbar -->
+    <footer class="fd-taskbar">
+      <div class="fd-taskbar-left">
+        <button class="fd-launcher-btn" id="fd-launcher-btn">FocusForge</button>
+        <div class="fd-taskbar-apps" id="fd-taskbar-apps"></div>
+      </div>
+      <div class="fd-taskbar-right">
+        <span class="muted" id="fd-session-status">ACTIVE</span>
+        <button class="btn-icon" id="fd-stop-btn">Stop Session</button>
+        <span class="fd-clock" id="fd-clock">--:--</span>
+      </div>
+    </footer>
   </div>
 
   <!-- Modal / Toast -->

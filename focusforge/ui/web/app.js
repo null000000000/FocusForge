@@ -109,8 +109,10 @@ document.getElementById("btn-exit-fd").addEventListener("click", async () => {
 
 function renderFocusDesktop() {
   const grid = document.getElementById("fd-grid");
+  const taskbar = document.getElementById("fd-taskbar-apps");
   if (cachedApps.length === 0) {
     grid.innerHTML = `<div class="muted">No allowed apps configured.</div>`;
+    taskbar.innerHTML = "";
     return;
   }
   grid.innerHTML = cachedApps
@@ -122,7 +124,18 @@ function renderFocusDesktop() {
       </div>`
     )
     .join("");
+  taskbar.innerHTML = cachedApps
+    .map(
+      (a) => `
+      <button class="btn-icon" onclick="launchApp('${(a.exe_path || a.exe_name).replace(/\\/g, "\\\\")}')">${a.display_name}</button>`
+    )
+    .join("");
 }
+
+setInterval(() => {
+  const clk = document.getElementById("fd-clock");
+  if (clk) clk.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}, 1000);
 
 window.launchApp = async (path) => {
   const res = await window.pywebview.api.launch_allowed_app(path);

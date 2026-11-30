@@ -1,11 +1,13 @@
 :root {
-  --bg: #000000;
-  --surface: #0c0c0e;
-  --surface-2: #141417;
-  --border: #242429;
-  --text: #ffffff;
-  --muted: #8a8a93;
-  --white: #ffffff;
+  --bg: #080A10;
+  --surface: #0E111A;
+  --surface-2: #141824;
+  --border: #1F2437;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --violet: #8B5CF6;
+  --blue: #3B82F6;
+  --white: #8B5CF6;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -591,6 +593,66 @@ code {
 .fd-tile:hover {
   border-color: var(--white);
   transform: translateY(-3px);
+}
+
+.fd-status-widget {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fd-progress-track {
+  width: 140px;
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fd-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--blue);
+  transition: width 0.8s ease;
+}
+
+.fd-taskbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-top: 16px;
+}
+
+.fd-taskbar-left, .fd-taskbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fd-launcher-btn {
+  background: var(--violet);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fd-taskbar-apps {
+  display: flex;
+  gap: 6px;
+}
+
+.fd-clock {
+  font-family: 'Consolas', monospace;
+  font-size: 12px;
+  color: var(--text);
 }
 
 .fd-tile-name { font-size: 14px; font-weight: 600; margin-top: 8px; }
