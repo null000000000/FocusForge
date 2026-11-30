@@ -504,7 +504,7 @@ class AppEnforcer:
             return True
         if norm in PROTECTED_PROCESS_NAMES:
             return True
-        if norm.startswith("focusforge"):
+        if norm.startswith("focusforge") or norm == "msedgewebview2.exe":
             return True
         if _is_python_executable(norm) and _is_focusforge_python_cmdline(cmdline):
             return True
