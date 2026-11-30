@@ -251,26 +251,64 @@ class FocusForgeBridge:
 FocusForgeApp = FocusForgeBridge
 
 
-def launch_ui(smoke_check: bool = False) -> None:
-    """Launch FocusForge pywebview UI + background daemon."""
-    from focusforge.service.daemon import DaemonAlreadyRunningError
+def _ensure_independent_daemon(pipe_name: str | None = None) -> None:
+    """Connect to existing FocusForgeDaemon via IPC, or spawn start_service.pyw detached."""
+    import subprocess
+    import sys
+    import time
+    from focusforge.service.ipc import IPCClient, IPCError
 
-    daemon = FocusForgeDaemon(db_path=get_default_db_path())
-    owns_daemon = False
+    client = IPCClient(pipe_name=pipe_name) if pipe_name else IPCClient()
     try:
-        daemon.start()
-        owns_daemon = True
-    except DaemonAlreadyRunningError:
-        owns_daemon = False
-
-    bridge = FocusForgeBridge(daemon)
-
-    if smoke_check:
-        bridge.get_state()
-        bridge.get_rules_and_apps()
-        if owns_daemon:
-            daemon.stop()
+        client.request("get_status", {})
         return
+    except IPCError:
+        pass
+
+    service_script = Path(__file__).resolve().parents[2] / "start_service.pyw"
+    python_exe = sys.executable
+    creationflags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
+        subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+    )
+    subprocess.Popen(
+        [python_exe, str(service_script)],
+        cwd=str(service_script.parent),
+        creationflags=creationflags,
+        close_fds=True,
+    )
+    for _ in range(20):
+        time.sleep(0.25)
+        try:
+            client.request("get_status", {})
+            return
+        except IPCError:
+            continue
+
+
+def launch_ui(smoke_check: bool = False) -> None:
+    """Launch FocusForge pywebview UI connected to the independent Daemon."""
+    if smoke_check:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            daemon = FocusForgeDaemon(
+                db_path=Path(td) / "smoke.db",
+                hosts_path=Path(td) / "hosts",
+                api_port=0,
+                mutex_name="",
+            )
+            daemon.start()
+            try:
+                bridge = FocusForgeBridge(daemon)
+                bridge.get_state()
+                bridge.get_rules_and_apps()
+            finally:
+                daemon.stop()
+        return
+
+    _ensure_independent_daemon()
+    daemon = FocusForgeDaemon(db_path=get_default_db_path(), mutex_name="")
+    bridge = FocusForgeBridge(daemon)
 
     index_url = (WEB_DIR / "index.html").as_uri()
     window = webview.create_window(
