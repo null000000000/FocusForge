@@ -146,14 +146,17 @@ class FocusForgeBridge:
         try:
             profile = self.daemon.profiles.get_default()
             self.daemon.profiles.update(profile.id, app_enforcement_mode=app_mode)
-            prep = prepare_session_lock(lock_type)
+            challenge = None
+            if lock_type == "RANDOM_TEXT":
+                from focusforge.core.lock_manager import generate_random_challenge
+                challenge = generate_random_challenge()
             self.daemon.sessions.start_session(
                 profile_id=profile.id,
                 duration_seconds=int(minutes) * 60,
                 lock_type=lock_type,
-                lock_secret=prep.plaintext_challenge,
+                lock_secret=challenge,
             )
-            return {"ok": True, "challenge": prep.plaintext_challenge}
+            return {"ok": True, "challenge": challenge}
         except (ValueError, FocusForgeError) as exc:
             return {"ok": False, "error": str(exc)}
 
