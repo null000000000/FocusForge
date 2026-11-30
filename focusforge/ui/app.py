@@ -42,8 +42,10 @@ class FocusForgeBridge:
                 "db_path": str(get_default_db_path()),
                 "extension_path": str(EXTENSION_DIR),
             }
-        remaining = max(0, int((active.end_time - utc_now()).total_seconds()))
-        total = max(1, int((active.end_time - active.start_time).total_seconds()))
+        from focusforge.core.models import parse_utc
+
+        remaining = max(0, int((parse_utc(active.end_time) - utc_now()).total_seconds()))
+        total = max(1, int((parse_utc(active.end_time) - parse_utc(active.start_time)).total_seconds()))
         return {
             "active": True,
             "remaining_seconds": remaining,
