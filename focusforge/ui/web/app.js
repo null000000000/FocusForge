@@ -95,6 +95,40 @@ document.getElementById("modal-close").addEventListener("click", () => {
   document.getElementById("modal-backdrop").classList.add("hidden");
 });
 
+// Focus Desktop Workspace
+document.getElementById("btn-focus-desktop").addEventListener("click", async () => {
+  document.getElementById("focus-desktop").classList.remove("hidden");
+  renderFocusDesktop();
+  await window.pywebview.api.toggle_focus_desktop(true);
+});
+
+document.getElementById("btn-exit-fd").addEventListener("click", async () => {
+  document.getElementById("focus-desktop").classList.add("hidden");
+  await window.pywebview.api.toggle_focus_desktop(false);
+});
+
+function renderFocusDesktop() {
+  const grid = document.getElementById("fd-grid");
+  if (cachedApps.length === 0) {
+    grid.innerHTML = `<div class="muted">No allowed apps configured.</div>`;
+    return;
+  }
+  grid.innerHTML = cachedApps
+    .map(
+      (a) => `
+      <div class="fd-tile" onclick="launchApp('${(a.exe_path || a.exe_name).replace(/\\/g, "\\\\")}')">
+        <span class="tag">APP</span>
+        <div class="fd-tile-name">${a.display_name}</div>
+      </div>`
+    )
+    .join("");
+}
+
+window.launchApp = async (path) => {
+  const res = await window.pywebview.api.launch_allowed_app(path);
+  if (!res.ok) showToast(res.error || "Could not launch app");
+};
+
 // Web Control
 document.getElementById("web-whitelist-toggle").addEventListener("change", async (e) => {
   const res = await window.pywebview.api.set_web_whitelist_only(e.target.checked);

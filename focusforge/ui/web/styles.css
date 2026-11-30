@@ -538,3 +538,59 @@ code {
   letter-spacing: 2px;
   user-select: all;
 }
+
+/* Focus Desktop Workspace */
+.focus-desktop {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #141418 0%, #000000 70%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 48px;
+  animation: fadeSlideIn 0.25s ease;
+}
+
+.fd-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fd-brand { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--muted); }
+.fd-timer { font-family: 'Consolas', monospace; font-size: 28px; font-weight: 700; }
+
+.fd-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.fd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 24px;
+}
+
+.fd-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fd-tile:hover {
+  border-color: var(--white);
+  transform: translateY(-3px);
+}
+
+.fd-tile-name { font-size: 14px; font-weight: 600; margin-top: 8px; }

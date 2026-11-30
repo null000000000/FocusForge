@@ -206,6 +206,24 @@ class FocusForgeBridge:
         except FocusForgeError as exc:
             return {"ok": False, "error": str(exc)}
 
+    def launch_allowed_app(self, exe_path: str) -> dict:
+        import subprocess
+
+        try:
+            subprocess.Popen([exe_path], shell=False)
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def toggle_focus_desktop(self, enable: bool) -> dict:
+        if self._window is None:
+            return {"ok": False, "error": "Window not ready"}
+        try:
+            self._window.toggle_fullscreen()
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
     def delete_app(self, app_id: int) -> dict:
         try:
             self.daemon.apps.remove(int(app_id))
